@@ -5,6 +5,7 @@ API shape (https://docs.higgsfield.ai/docs/how-to/introduction.md):
 * ``POST /{model_id}`` -> ``{ request_id, status_url, cancel_url, ... }``
 * ``GET  /requests/{request_id}/status`` -> status payload
 * ``POST /requests/{request_id}/cancel``
+* ``DELETE /requests/{request_id}`` -> delete a finished request's data
 
 Auth is a single header: ``Authorization: Key {api_key}:{secret}``.
 """
@@ -73,13 +74,22 @@ class OfficialBackend(BackendDriver):
         await self._client.aclose()
 
     async def submit(
-        self, model: ModelSpec, params: dict[str, Any], *, webhook_url: str | None = None
+        self,
+        model: ModelSpec,
+        params: dict[str, Any],
+        *,
+        webhook_url: str | None = None,
+        expires_after: int | None = None,
     ) -> JobHandle:
         if model.backend != "official":
             raise BackendError(f"OfficialBackend cannot submit web model {model.id!r}")
         self._breaker.check()
-        idem = new_idempotency_key()
         query = {"hf_webhook": webhook_url} if webhook_url else None
+        # Hf-Expires-After is part of the idempotency fingerprint, so retries resend it
+        # unchanged (docs: enterprise/data-retention).
+        headers = {"Idempotency-Key": new_idempotency_key()}
+        if expires_after is not None:
+            headers["Hf-Expires-After"] = str(expires_after)
 
         async def _send() -> httpx.Response:
             try:
@@ -87,7 +97,7 @@ class OfficialBackend(BackendDriver):
                     f"/{model.endpoint}",
                     json=params,
                     params=query,
-                    headers={"Idempotency-Key": idem},
+                    headers=headers,
                 )
             except httpx.HTTPError as exc:
                 raise NetworkError(str(exc)) from exc
@@ -150,6 +160,7 @@ class OfficialBackend(BackendDriver):
             audio_urls=audio_urls,
             artifacts=artifacts,
             error=body.get("error") or body.get("error_message"),
+            expires_at=body.get("expires_at"),
             raw=body,
         )
 
@@ -211,6 +222,30 @@ class OfficialBackend(BackendDriver):
                 status_code=resp.status_code,
                 body=resp.text,
             )
+
+    async def delete_request(self, handle: JobHandle) -> dict[str, Any]:
+        """Delete a finished request's files, prompt and parameters (docs: concepts/requests).
+
+        Idempotent: repeating the call returns the same response. 409 while queued/in progress.
+        """
+        self._breaker.check()
+
+        async def _send() -> httpx.Response:
+            try:
+                return await self._client.delete(f"/requests/{handle.request_id}")
+            except httpx.HTTPError as exc:
+                raise NetworkError(str(exc)) from exc
+
+        try:
+            resp = cast(httpx.Response, await retrying_request(_send, max_attempts=3))
+        except Exception:
+            self._breaker.record_failure()
+            raise
+        if resp.status_code >= 500:
+            self._breaker.record_failure()
+        else:
+            self._breaker.record_success()
+        return self._json_or_raise(resp)
 
     async def upload(self, data: bytes, mime: str) -> str:
         resp = await self._client.post("/files/generate-upload-url", json={"content_type": mime})

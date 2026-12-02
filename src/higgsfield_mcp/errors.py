@@ -20,6 +20,14 @@ class InsufficientCreditsError(BackendError):
     """403 from the official API when the account balance cannot cover the generation."""
 
 
+class RequestConflictError(BackendError):
+    """409: the request is still queued or in progress (e.g. deleting it too early)."""
+
+
+class ModelUnavailableError(BackendError):
+    """423/503: the model is temporarily blocked, disabled or not ready. Retry later."""
+
+
 class RateLimitError(BackendError):
     """429: too many requests. ``retry_after`` is seconds from the Retry-After header."""
 
@@ -68,8 +76,10 @@ def classify_http(
 ) -> BackendError:
     """Map an HTTP failure to a typed error."""
     headers = headers or {}
-    text = (body or "")[:500]
     lower_headers = {k.lower(): v for k, v in headers.items()}
+    text = (body or "")[:500]
+    if correlation_id := lower_headers.get("x-correlation-id"):
+        text = f"{text} [X-Correlation-ID: {correlation_id}]".strip()
 
     if status_code == 403:
         cf = str(lower_headers.get("cf-mitigated", "")).lower()
@@ -80,9 +90,9 @@ def classify_http(
                 status_code=status_code,
                 body=text,
             )
-        if "credit" in text.lower():
+        if "credit" in text.lower() or "balance" in text.lower():
             return InsufficientCreditsError(
-                f"Insufficient credits (HTTP 403). Top up at https://open.higgsfield.ai. {text}",
+                f"Insufficient credits (HTTP 403). Top up at https://console.higgsfield.ai. {text}",
                 status_code=status_code,
                 body=text,
             )
@@ -95,6 +105,18 @@ def classify_http(
     if status_code == 400 and "concurrent" in text.lower():
         return RateLimitError(
             f"Concurrency limit reached (HTTP 400). Wait for a running request to finish. {text}",
+            status_code=status_code,
+            body=text,
+        )
+    if status_code == 409:
+        return RequestConflictError(
+            f"Request still queued or in progress (HTTP 409). Wait for it to finish. {text}",
+            status_code=status_code,
+            body=text,
+        )
+    if status_code in (423, 503):
+        return ModelUnavailableError(
+            f"Model temporarily unavailable (HTTP {status_code}). Retry later. {text}",
             status_code=status_code,
             body=text,
         )

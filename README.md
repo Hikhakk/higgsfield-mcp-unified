@@ -48,7 +48,7 @@ uv run higgsfield-mcp
 
 ## Configure
 
-Create an API key at [open.higgsfield.ai](https://open.higgsfield.ai) → **API keys**, then set:
+Create an API key at [console.higgsfield.ai](https://console.higgsfield.ai) → **API keys**, then set:
 
 ```bash
 export HIGGSFIELD_API_KEY=...        # key ID
@@ -103,11 +103,12 @@ Outputs are kept for at least 7 days, so download anything you want to keep.
 | `validate_params(model_id, params)` | Checks params against a model before submitting. |
 | `estimate_cost(model_id, params)` | Prices a request in credits + USD without submitting it. |
 | `preflight_check()` | Checks credentials and backend configuration without spending a generation. |
-| `generate_image(model_id, prompt?, …, extra_params?, webhook_url?)` | Text-to-image, image editing, Soul character generations, ads and character sheets. |
-| `generate_video(model_id, prompt?, image_url?, …, extra_params?, webhook_url?)` | Text-, image-, reference- and video-to-video, edits, extensions and motion transfer. |
+| `generate_image(model_id, prompt?, …, extra_params?, webhook_url?, expires_after?)` | Text-to-image, image editing, Soul character generations, ads and character sheets. |
+| `generate_video(model_id, prompt?, image_url?, …, extra_params?, webhook_url?, expires_after?)` | Text-, image-, reference- and video-to-video, edits, extensions and motion transfer. |
 | `generate_batch(requests[])` | Submits many image/video jobs concurrently; one failure never sinks the rest. |
-| `get_status(job_handle)` / `subscribe(job_handle)` | Polls, or waits (2s → 10s backoff) until done. Returns `images`, `video_url`, `audio_urls` and `artifacts`. |
+| `get_status(job_handle)` / `subscribe(job_handle)` | Polls, or waits (2s → 10s backoff) until done. Returns `images`, `video_url`, `audio_urls`, `artifacts` and `expires_at`. |
 | `cancel_job(job_handle)` | Cancels a job that is still queued (refunded). |
+| `delete_request(job_handle)` | Deletes a finished official job's outputs, inputs, prompt and parameters now. Billing records are kept. |
 | `upload_image(path \| data_base64, mime?)` | Uploads a local image, WAV or MP4 and returns a URL to pass as `image_url` / `audio_url` / `video_url`. |
 | `list_model_presets(model_id, search?, size?, cursor?)` | Genjutsu Restyle styles, Marketing Studio Image presets and AI Influencer appearance options. |
 | `create_character(name, image_urls, model_version?)` / `get_character` / `list_characters` / `delete_character` | Trains and manages Soul ID characters (`v1` / `v2` / `cinema`) for use as `soul_id`. |
@@ -122,9 +123,10 @@ Pass `webhook_url` (public HTTPS, official models only), and Higgsfield POSTs th
 
 Your receiver should expect:
 
-- **Payload:** `{request_id, status, error, payload}`, with the outputs under `payload`.
-- **Duplicates:** deliveries can repeat, so dedupe by `request_id` + `status`.
-- **Retries:** network errors and `5xx` responses are retried for up to 2 hours.
+- **Payload:** `{request_id, status, error, expires_at, payload}`, with the outputs under `payload`.
+- **Signatures:** deliveries are signed per [Standard Webhooks](https://www.standardwebhooks.com/) (`webhook-id`, `webhook-timestamp`, `webhook-signature`). Verify the raw body with the `whsec_` secret from Console → **Settings**; the secret is created the first time you reveal it, and deliveries are unsigned until then.
+- **Duplicates:** deliveries can repeat, so dedupe by `webhook-id` (or `request_id` + `status` when unsigned).
+- **Retries:** network errors and `5xx` responses are retried for up to 2 hours; `4xx` is treated as permanent. Nothing is delivered after the request's data is deleted.
 
 `get_status` is the fallback if a delivery is lost.
 See [Webhooks](https://docs.higgsfield.ai/docs/how-to/webhooks).

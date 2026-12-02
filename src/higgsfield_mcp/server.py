@@ -17,6 +17,7 @@ from higgsfield_mcp.schemas import (
     Character,
     CharacterDeleted,
     CharacterList,
+    DeleteRequestResult,
     EstimateResult,
     JobList,
     JobStatusResult,
@@ -34,6 +35,7 @@ from higgsfield_mcp.tools import (
     cancel_job,
     create_character,
     delete_character,
+    delete_request,
     estimate_cost,
     generate_batch,
     generate_image,
@@ -104,12 +106,15 @@ def build_server() -> FastMCP:
         soul_strength: float | None = None,
         extra_params: dict[str, Any] | None = None,
         webhook_url: str | None = None,
+        expires_after: int | None = None,
     ) -> SubmitResult:
         """Submit an image-generation request. Returns a job_handle to poll.
 
         Pass any other model-specific field from list_models' ``supports`` (e.g.
         ``image_urls``, ``negative_prompt``, ``style_id``) in ``extra_params``.
         ``webhook_url`` (official models, public HTTPS) receives the terminal result.
+        ``expires_after`` (official models, seconds >= 3600) shortens how long Higgsfield keeps
+        the request's files, prompt and parameters after it finishes (default 7 days).
         """
         return SubmitResult.model_validate(
             await generate_image(
@@ -128,6 +133,7 @@ def build_server() -> FastMCP:
                 soul_strength=soul_strength,
                 extra_params=extra_params,
                 webhook_url=webhook_url,
+                expires_after=expires_after,
             )
         )
 
@@ -143,12 +149,15 @@ def build_server() -> FastMCP:
         seed: int | None = None,
         extra_params: dict[str, Any] | None = None,
         webhook_url: str | None = None,
+        expires_after: int | None = None,
     ) -> SubmitResult:
         """Submit a video-generation request. Returns a job_handle to poll.
 
         Pass any other model-specific field from list_models' ``supports`` (e.g.
         ``video_url``, ``image_urls``, ``generate_audio``, ``preset_id``) in ``extra_params``.
         ``webhook_url`` (official models, public HTTPS) receives the terminal result.
+        ``expires_after`` (official models, seconds >= 3600) shortens how long Higgsfield keeps
+        the request's files, prompt and parameters after it finishes (default 7 days).
         """
         return SubmitResult.model_validate(
             await generate_video(
@@ -163,6 +172,7 @@ def build_server() -> FastMCP:
                 seed=seed,
                 extra_params=extra_params,
                 webhook_url=webhook_url,
+                expires_after=expires_after,
             )
         )
 
@@ -189,13 +199,21 @@ def build_server() -> FastMCP:
 
     @mcp.tool
     async def get_status_tool(job_handle: str) -> JobStatusResult:
-        """Check job state and return output URLs when ready."""
+        """Check job state and return output URLs when ready. ``expires_at`` (official, once
+        finished) is when the outputs are deleted; download them before then."""
         return JobStatusResult.model_validate(await get_status(pool, job_handle=job_handle))
 
     @mcp.tool
     async def cancel_job_tool(job_handle: str) -> CancelResult:
         """Cancel a queued or in-progress job."""
         return CancelResult.model_validate(await cancel_job(pool, job_handle=job_handle))
+
+    @mcp.tool
+    async def delete_request_tool(job_handle: str) -> DeleteRequestResult:
+        """Delete a finished official job's output files, inputs, prompt and parameters now,
+        regardless of retention. Billing records are kept. Fails with 409 while the job is
+        still queued or in progress; cancel it or wait first."""
+        return DeleteRequestResult.model_validate(await delete_request(pool, job_handle=job_handle))
 
     @mcp.tool
     async def upload_image_tool(
@@ -318,7 +336,7 @@ def build_server() -> FastMCP:
     @mcp.tool
     async def generate_batch_tool(requests: list[dict[str, Any]]) -> BatchResult:
         """Submit multiple generations at once. Each request: {kind, model_id, prompt, ...params,
-        extra_params?, webhook_url?}."""
+        extra_params?, webhook_url?, expires_after?}."""
         return BatchResult.model_validate(await generate_batch(pool, requests))
 
     return mcp

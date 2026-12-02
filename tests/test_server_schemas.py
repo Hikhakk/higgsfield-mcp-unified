@@ -12,6 +12,7 @@ TOOLS = [
     "generate_video_tool",
     "get_status_tool",
     "cancel_job_tool",
+    "delete_request_tool",
     "upload_image_tool",
     "subscribe_tool",
     "preflight_check_tool",

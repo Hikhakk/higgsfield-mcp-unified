@@ -5,6 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+Synced with the docs.higgsfield.ai update of December 2026. The model catalog (84 entries) and every per-model schema are unchanged.
+
+### Added
+
+- `delete_request` deletes a finished official job's outputs, inputs, prompt and parameters (`DELETE /requests/{id}`). Billing records are kept.
+- `expires_after` on `generate_image`, `generate_video` and `generate_batch` sets the documented `Hf-Expires-After` header (seconds, at least 3600) to shorten retention for one request.
+- `get_status` and `subscribe` return `expires_at`, the time after which a finished job's outputs are deleted.
+- Error messages include the `X-Correlation-ID` response header for support requests.
+- 409 is reported as a request-still-running conflict, and 423 / 503 as a temporarily unavailable model.
+
+### Changed
+
+- A 403 that mentions "balance" (the documented "Insufficient balance") is reported as out of credits instead of an auth failure.
+- Credential and top-up links point to `console.higgsfield.ai`, the console's new name.
+- README webhook notes cover Standard Webhooks signatures and `webhook-id` deduplication.
+
 ## [0.1.0] - 2026-10-17
 
 First public release.

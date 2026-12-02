@@ -45,6 +45,8 @@ class JobStatus:
     artifacts: dict[str, list[str]] = field(default_factory=dict)
     """Extra files some video/3D operations return, keyed by type (zip, mov, jsx, fbx, ply)."""
     error: str | None = None
+    expires_at: str | None = None
+    """When the request's data is deleted and output URLs stop working (official only)."""
     raw: dict[str, Any] | None = None
 
 
@@ -54,7 +56,12 @@ class BackendDriver(Protocol):
     name: BackendName
 
     async def submit(
-        self, model: ModelSpec, params: dict[str, Any], *, webhook_url: str | None = None
+        self,
+        model: ModelSpec,
+        params: dict[str, Any],
+        *,
+        webhook_url: str | None = None,
+        expires_after: int | None = None,
     ) -> JobHandle: ...
     async def status(self, handle: JobHandle) -> JobStatus: ...
     async def cancel(self, handle: JobHandle) -> None: ...

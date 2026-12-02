@@ -44,12 +44,19 @@ class JobStatusResult(BaseModel):
     audio_urls: list[str] = []
     artifacts: dict[str, list[str]] = {}
     error: str | None = None
+    expires_at: str | None = None
     timeout: bool = False
 
 
 class CancelResult(BaseModel):
     cancelled: bool
     job_handle: str
+
+
+class DeleteRequestResult(BaseModel):
+    deleted: bool
+    job_handle: str
+    raw: dict[str, Any] = {}
 
 
 class UploadResult(BaseModel):
