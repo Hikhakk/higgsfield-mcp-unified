@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from higgsfield_mcp.schemas import (
+from genmedia_mcp.schemas import (
     JobStatusResult,
     ModelList,
     PreflightResult,
@@ -71,6 +71,7 @@ def test_preflight_result_nested() -> None:
         {
             "official": {"configured": True, "ok": True, "error": None},
             "web": {"enabled": False, "ok": False, "error": "disabled"},
+            "fliq": {"configured": False, "ok": False, "error": "FLIQ_API_KEY must be set"},
         }
     )
     assert p.official.configured is True

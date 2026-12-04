@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from higgsfield_mcp.backends.base import JobHandle
+from genmedia_mcp.backends.base import JobHandle
 
 
 def test_roundtrip() -> None:

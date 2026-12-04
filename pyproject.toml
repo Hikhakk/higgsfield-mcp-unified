@@ -1,13 +1,13 @@
 [project]
-name = "higgsfield-mcp-unified"
+name = "genmedia-mcp"
 version = "0.1.0"
-description = "Unified MCP server for Higgsfield AI: official api.higgsfield.ai API + opt-in cloud.higgsfield.ai web backend, exposing 119 image and video models."
+description = "Local MCP server for generative image and video APIs: Higgsfield (official + opt-in web) and fliq, 143 models behind one typed tool surface."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Hikhakk" }]
-keywords = ["mcp", "model-context-protocol", "higgsfield", "ai", "image-generation", "video-generation", "sora", "veo", "kling"]
+keywords = ["mcp", "model-context-protocol", "higgsfield", "fliq", "seedance", "seedream", "ai", "image-generation", "video-generation", "sora", "veo", "kling"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -35,20 +35,20 @@ dev = [
 ]
 
 [project.scripts]
-higgsfield-mcp = "higgsfield_mcp.server:main"
+genmedia-mcp = "genmedia_mcp.server:main"
 
 [project.urls]
-Homepage = "https://github.com/Hikhakk/higgsfield-mcp-unified"
-Repository = "https://github.com/Hikhakk/higgsfield-mcp-unified"
-Issues = "https://github.com/Hikhakk/higgsfield-mcp-unified/issues"
-Changelog = "https://github.com/Hikhakk/higgsfield-mcp-unified/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Hikhakk/genmedia-mcp"
+Repository = "https://github.com/Hikhakk/genmedia-mcp"
+Issues = "https://github.com/Hikhakk/genmedia-mcp/issues"
+Changelog = "https://github.com/Hikhakk/genmedia-mcp/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["uv_build>=0.9.10,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "higgsfield_mcp"
+module-name = "genmedia_mcp"
 module-root = "src"
 
 [tool.ruff]

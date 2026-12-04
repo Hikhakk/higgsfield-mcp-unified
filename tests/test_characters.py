@@ -6,9 +6,9 @@ import httpx
 import pytest
 import respx
 
-from higgsfield_mcp.auth.api_key import ApiKeyAuth
-from higgsfield_mcp.backends.official import BASE_URL, OfficialBackend
-from higgsfield_mcp.tools import (
+from genmedia_mcp.auth.api_key import ApiKeyAuth
+from genmedia_mcp.backends.official import BASE_URL, OfficialBackend
+from genmedia_mcp.tools import (
     create_character,
     delete_character,
     list_characters,
@@ -22,7 +22,7 @@ def auth() -> ApiKeyAuth:
 
 @pytest.fixture
 def pool(monkeypatch: pytest.MonkeyPatch, auth: ApiKeyAuth):
-    from higgsfield_mcp.tools import BackendPool
+    from genmedia_mcp.tools import BackendPool
 
     p = BackendPool()
     p._official = OfficialBackend(auth=auth)

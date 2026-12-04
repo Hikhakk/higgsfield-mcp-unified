@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 
-from higgsfield_mcp.auth.clerk import JWTAuth
-from higgsfield_mcp.backends.base import BackendError
-from higgsfield_mcp.backends.web import (
+from genmedia_mcp.auth.clerk import JWTAuth
+from genmedia_mcp.backends.base import BackendError
+from genmedia_mcp.backends.web import (
     ENABLE_FLAG,
     V2_MODELS,
     WebBackend,
@@ -22,7 +22,7 @@ from higgsfield_mcp.backends.web import (
     _build_body,
     _extract_job_id,
 )
-from higgsfield_mcp.models import REGISTRY
+from genmedia_mcp.models import REGISTRY
 
 
 @pytest.fixture(autouse=True)
@@ -169,7 +169,7 @@ async def test_submit_retries_on_429_with_constant_idempotency_key(jwt_auth: JWT
 
 @pytest.mark.asyncio
 async def test_submit_401_raises_auth_error(jwt_auth: JWTAuth) -> None:
-    from higgsfield_mcp.errors import AuthError
+    from genmedia_mcp.errors import AuthError
 
     spec = REGISTRY.get("seedance2")
     session = FakeSession([FakeResp(401, {"detail": "Invalid credentials"})])
@@ -183,7 +183,7 @@ async def test_submit_401_raises_auth_error(jwt_auth: JWTAuth) -> None:
 
 @pytest.mark.asyncio
 async def test_status_retries_on_429(jwt_auth: JWTAuth) -> None:
-    from higgsfield_mcp.backends.base import JobHandle
+    from genmedia_mcp.backends.base import JobHandle
 
     session = FakeSession(
         [

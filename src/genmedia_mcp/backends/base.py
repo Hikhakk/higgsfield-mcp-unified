@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
-from higgsfield_mcp.models import Backend as BackendName
-from higgsfield_mcp.models import ModelSpec
+from genmedia_mcp.models import Backend as BackendName
+from genmedia_mcp.models import ModelSpec
 
 JobState = Literal["queued", "in_progress", "completed", "failed", "nsfw", "cancelled"]
 
@@ -27,7 +27,7 @@ class JobHandle:
         if ":" not in serialised:
             raise ValueError(f"Invalid job handle: {serialised!r}")
         backend, request_id = serialised.split(":", 1)
-        if backend not in ("official", "web"):
+        if backend not in ("official", "web", "fliq"):
             raise ValueError(f"Unknown backend in handle: {backend!r}")
         return cls(backend=backend, request_id=request_id)  # type: ignore[arg-type]
 

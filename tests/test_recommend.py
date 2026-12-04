@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from higgsfield_mcp.tools import recommend_model
+from genmedia_mcp.tools import recommend_model
 
 
 @pytest.mark.asyncio

@@ -6,11 +6,11 @@ from typing import Any
 
 from fastmcp import FastMCP
 
-from higgsfield_mcp import __version__
-from higgsfield_mcp.models import Backend, Kind
-from higgsfield_mcp.prompts import register_prompts
-from higgsfield_mcp.resources import register_resources
-from higgsfield_mcp.schemas import (
+from genmedia_mcp import __version__
+from genmedia_mcp.models import Backend, Kind
+from genmedia_mcp.prompts import register_prompts
+from genmedia_mcp.resources import register_resources
+from genmedia_mcp.schemas import (
     Balance,
     BatchResult,
     CancelResult,
@@ -30,7 +30,7 @@ from higgsfield_mcp.schemas import (
     UploadResult,
     ValidateResult,
 )
-from higgsfield_mcp.tools import (
+from genmedia_mcp.tools import (
     BackendPool,
     cancel_job,
     create_character,
@@ -60,11 +60,11 @@ from higgsfield_mcp.tools import (
 
 def build_server() -> FastMCP:
     mcp = FastMCP(
-        name="higgsfield-mcp",
+        name="genmedia-mcp",
         instructions=(
-            "Higgsfield AI image and video generation. Always call list_models() first "
-            "to discover the right model_id; do not guess. The cloud.higgsfield.ai web "
-            "backend is opt-in via HIGGSFIELD_ENABLE_WEB_BACKEND=1."
+            "Image and video generation across providers (Higgsfield, fliq). Always call "
+            "list_models() first to discover the right model_id; do not guess. The "
+            "cloud.higgsfield.ai web backend is opt-in via HIGGSFIELD_ENABLE_WEB_BACKEND=1."
         ),
         version=__version__,
     )
@@ -112,8 +112,9 @@ def build_server() -> FastMCP:
 
         Pass any other model-specific field from list_models' ``supports`` (e.g.
         ``image_urls``, ``negative_prompt``, ``style_id``) in ``extra_params``.
-        ``webhook_url`` (official models, public HTTPS) receives the terminal result.
-        ``expires_after`` (official models, seconds >= 3600) shortens how long Higgsfield keeps
+        ``webhook_url`` (public HTTPS; Higgsfield official and fliq Seedance models) receives
+        the terminal result.
+        ``expires_after`` (Higgsfield official models, seconds >= 3600) shortens how long Higgsfield keeps
         the request's files, prompt and parameters after it finishes (default 7 days).
         """
         return SubmitResult.model_validate(
@@ -155,8 +156,9 @@ def build_server() -> FastMCP:
 
         Pass any other model-specific field from list_models' ``supports`` (e.g.
         ``video_url``, ``image_urls``, ``generate_audio``, ``preset_id``) in ``extra_params``.
-        ``webhook_url`` (official models, public HTTPS) receives the terminal result.
-        ``expires_after`` (official models, seconds >= 3600) shortens how long Higgsfield keeps
+        ``webhook_url`` (public HTTPS; Higgsfield official and fliq Seedance models) receives
+        the terminal result.
+        ``expires_after`` (Higgsfield official models, seconds >= 3600) shortens how long Higgsfield keeps
         the request's files, prompt and parameters after it finishes (default 7 days).
         """
         return SubmitResult.model_validate(
@@ -210,9 +212,9 @@ def build_server() -> FastMCP:
 
     @mcp.tool
     async def delete_request_tool(job_handle: str) -> DeleteRequestResult:
-        """Delete a finished official job's output files, inputs, prompt and parameters now,
-        regardless of retention. Billing records are kept. Fails with 409 while the job is
-        still queued or in progress; cancel it or wait first."""
+        """Delete a finished job's output files, inputs, prompt and parameters now, regardless
+        of retention (Higgsfield official jobs and fliq Seedance tasks). Billing records are
+        kept. Fails with 409 while the job is still queued or in progress; cancel it or wait."""
         return DeleteRequestResult.model_validate(await delete_request(pool, job_handle=job_handle))
 
     @mcp.tool
@@ -349,7 +351,7 @@ def _maybe_warn_web_backend() -> None:
 
     if os.getenv("HIGGSFIELD_ENABLE_WEB_BACKEND") in ("1", "true", "True", "yes"):
         print(
-            "[higgsfield-mcp] WARN: web backend is enabled. "
+            "[genmedia-mcp] WARN: web backend is enabled. "
             "This is EXPERIMENTAL and reverse-engineered. "
             "Expect Cloudflare/Datadome blocks, ~1-min JWT churn, and silent schema "
             "drift. See the README 'Web backend is experimental' section. "

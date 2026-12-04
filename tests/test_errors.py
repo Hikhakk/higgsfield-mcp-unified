@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from higgsfield_mcp.backends.base import BackendError
-from higgsfield_mcp.errors import (
+from genmedia_mcp.backends.base import BackendError
+from genmedia_mcp.errors import (
     AuthError,
     BotChallengeError,
     InsufficientCreditsError,

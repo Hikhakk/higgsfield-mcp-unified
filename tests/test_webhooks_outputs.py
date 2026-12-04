@@ -8,12 +8,12 @@ import httpx
 import pytest
 import respx
 
-from higgsfield_mcp.auth.api_key import ApiKeyAuth
-from higgsfield_mcp.backends.base import JobHandle, JobStatus
-from higgsfield_mcp.backends.official import BASE_URL, OfficialBackend
-from higgsfield_mcp.errors import RateLimitError
-from higgsfield_mcp.models import REGISTRY
-from higgsfield_mcp.tools import (
+from genmedia_mcp.auth.api_key import ApiKeyAuth
+from genmedia_mcp.backends.base import JobHandle, JobStatus
+from genmedia_mcp.backends.official import BASE_URL, OfficialBackend
+from genmedia_mcp.errors import RateLimitError
+from genmedia_mcp.models import REGISTRY
+from genmedia_mcp.tools import (
     BackendPool,
     generate_batch,
     generate_image,
@@ -151,7 +151,7 @@ async def test_subscribe_backs_off_to_ten_seconds(
         sleeps.append(s)
 
     monkeypatch.setattr(pool.get("official"), "status", fake_status)
-    monkeypatch.setattr("higgsfield_mcp.tools.asyncio.sleep", fake_sleep)
+    monkeypatch.setattr("genmedia_mcp.tools.asyncio.sleep", fake_sleep)
     await subscribe(pool, "official:r")
     assert sleeps[0] == 2.0
     assert sleeps == sorted(sleeps)
@@ -225,7 +225,7 @@ async def test_upload_rejects_unsupported_type(pool: BackendPool) -> None:
 
 @pytest.mark.asyncio
 async def test_estimate_cost(pool: BackendPool) -> None:
-    from higgsfield_mcp.tools import estimate_cost
+    from genmedia_mcp.tools import estimate_cost
 
     with respx.mock(base_url=BASE_URL) as mock:
         route = mock.post("/estimate/higgsfield-ai/soul/v2/standard").mock(
@@ -243,7 +243,7 @@ async def test_estimate_cost(pool: BackendPool) -> None:
 
 @pytest.mark.asyncio
 async def test_estimate_rejects_web_models(pool: BackendPool) -> None:
-    from higgsfield_mcp.tools import estimate_cost
+    from genmedia_mcp.tools import estimate_cost
 
     with pytest.raises(ValueError, match="official"):
         await estimate_cost(pool, "sora2-video", {"prompt": "p"})
@@ -251,7 +251,7 @@ async def test_estimate_rejects_web_models(pool: BackendPool) -> None:
 
 @pytest.mark.asyncio
 async def test_list_presets_restyle(pool: BackendPool) -> None:
-    from higgsfield_mcp.tools import list_model_presets
+    from genmedia_mcp.tools import list_model_presets
 
     body = {
         "model": "higgsfield/genjutsu/restyle/v1.0",
@@ -268,7 +268,7 @@ async def test_list_presets_restyle(pool: BackendPool) -> None:
 
 @pytest.mark.asyncio
 async def test_list_presets_marketing_paginates(pool: BackendPool) -> None:
-    from higgsfield_mcp.tools import list_model_presets
+    from genmedia_mcp.tools import list_model_presets
 
     with respx.mock(base_url=BASE_URL) as mock:
         route = mock.get("/marketing-studio/image/presets").mock(
@@ -290,7 +290,7 @@ async def test_list_presets_marketing_paginates(pool: BackendPool) -> None:
 
 @pytest.mark.asyncio
 async def test_list_presets_ai_influencer_categories(pool: BackendPool) -> None:
-    from higgsfield_mcp.tools import list_model_presets
+    from genmedia_mcp.tools import list_model_presets
 
     body = {"config_revision": "abc", "categories": [{"key": "gender", "options": []}]}
     with respx.mock(base_url=BASE_URL) as mock:
@@ -305,7 +305,7 @@ async def test_list_presets_ai_influencer_categories(pool: BackendPool) -> None:
 
 @pytest.mark.asyncio
 async def test_list_presets_unknown_model(pool: BackendPool) -> None:
-    from higgsfield_mcp.tools import list_model_presets
+    from genmedia_mcp.tools import list_model_presets
 
     with pytest.raises(ValueError, match="No preset catalog"):
         await list_model_presets(pool, "higgsfield-ai/soul/v2/standard")
