@@ -1,6 +1,13 @@
 from __future__ import annotations
 
-from higgsfield_mcp.auth.api_key import ApiKeyAuth
+import pytest
+
+from higgsfield_mcp.auth.api_key import (
+    SIGNUP_URL,
+    ApiKeyAuth,
+    MissingCredentialsError,
+    load_from_env,
+)
 from higgsfield_mcp.auth.clerk import JWTAuth
 
 
@@ -23,3 +30,11 @@ def test_clerk_default_slack_is_10s() -> None:
     # exp 20s in the future: not expired under 10s slack
     auth2 = JWTAuth(jwt="a.b.c", expires_at=time.time() + 20)
     assert auth2.is_expired() is False
+
+
+def test_missing_credentials_links_signup(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("HIGGSFIELD_API_KEY", raising=False)
+    monkeypatch.delenv("HIGGSFIELD_SECRET", raising=False)
+    with pytest.raises(MissingCredentialsError, match="fpr=kypros-819e4f"):
+        load_from_env()
+    assert SIGNUP_URL == "https://higgsfield.ai?fpr=kypros-819e4f"

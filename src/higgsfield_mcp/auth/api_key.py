@@ -21,6 +21,10 @@ class ApiKeyAuth:
         return {"hf-api-key": self.api_key, "hf-secret": self.secret}
 
 
+# Referral link for users who don't have a Higgsfield account yet.
+SIGNUP_URL = "https://higgsfield.ai?fpr=kypros-819e4f"
+
+
 class MissingCredentialsError(RuntimeError):
     """Raised when the official backend is invoked without credentials."""
 
@@ -31,6 +35,7 @@ def load_from_env() -> ApiKeyAuth:
     if not key or not secret:
         raise MissingCredentialsError(
             "HIGGSFIELD_API_KEY and HIGGSFIELD_SECRET must be set to use the official backend. "
-            "Get credentials from https://console.higgsfield.ai/."
+            "Get credentials from https://console.higgsfield.ai/. "
+            f"No Higgsfield account yet? Sign up at {SIGNUP_URL}"
         )
     return ApiKeyAuth(api_key=key, secret=secret)
