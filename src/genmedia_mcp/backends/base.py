@@ -27,7 +27,7 @@ class JobHandle:
         if ":" not in serialised:
             raise ValueError(f"Invalid job handle: {serialised!r}")
         backend, request_id = serialised.split(":", 1)
-        if backend not in ("official", "web"):
+        if backend not in ("official", "web", "fliq"):
             raise ValueError(f"Unknown backend in handle: {backend!r}")
         return cls(backend=backend, request_id=request_id)  # type: ignore[arg-type]
 

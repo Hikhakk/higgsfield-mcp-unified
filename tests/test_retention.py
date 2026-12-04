@@ -146,7 +146,7 @@ async def test_delete_running_request_is_conflict(pool: BackendPool) -> None:
 
 @pytest.mark.asyncio
 async def test_delete_request_rejects_web_handle(pool: BackendPool) -> None:
-    with pytest.raises(ValueError, match="official"):
+    with pytest.raises(ValueError, match="web"):
         await delete_request(pool, "web:abc")
 
 

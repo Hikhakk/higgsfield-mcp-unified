@@ -112,8 +112,9 @@ def build_server() -> FastMCP:
 
         Pass any other model-specific field from list_models' ``supports`` (e.g.
         ``image_urls``, ``negative_prompt``, ``style_id``) in ``extra_params``.
-        ``webhook_url`` (official models, public HTTPS) receives the terminal result.
-        ``expires_after`` (official models, seconds >= 3600) shortens how long Higgsfield keeps
+        ``webhook_url`` (public HTTPS; Higgsfield official and fliq Seedance models) receives
+        the terminal result.
+        ``expires_after`` (Higgsfield official models, seconds >= 3600) shortens how long Higgsfield keeps
         the request's files, prompt and parameters after it finishes (default 7 days).
         """
         return SubmitResult.model_validate(
@@ -155,8 +156,9 @@ def build_server() -> FastMCP:
 
         Pass any other model-specific field from list_models' ``supports`` (e.g.
         ``video_url``, ``image_urls``, ``generate_audio``, ``preset_id``) in ``extra_params``.
-        ``webhook_url`` (official models, public HTTPS) receives the terminal result.
-        ``expires_after`` (official models, seconds >= 3600) shortens how long Higgsfield keeps
+        ``webhook_url`` (public HTTPS; Higgsfield official and fliq Seedance models) receives
+        the terminal result.
+        ``expires_after`` (Higgsfield official models, seconds >= 3600) shortens how long Higgsfield keeps
         the request's files, prompt and parameters after it finishes (default 7 days).
         """
         return SubmitResult.model_validate(
@@ -210,9 +212,9 @@ def build_server() -> FastMCP:
 
     @mcp.tool
     async def delete_request_tool(job_handle: str) -> DeleteRequestResult:
-        """Delete a finished official job's output files, inputs, prompt and parameters now,
-        regardless of retention. Billing records are kept. Fails with 409 while the job is
-        still queued or in progress; cancel it or wait first."""
+        """Delete a finished job's output files, inputs, prompt and parameters now, regardless
+        of retention (Higgsfield official jobs and fliq Seedance tasks). Billing records are
+        kept. Fails with 409 while the job is still queued or in progress; cancel it or wait."""
         return DeleteRequestResult.model_validate(await delete_request(pool, job_handle=job_handle))
 
     @mcp.tool

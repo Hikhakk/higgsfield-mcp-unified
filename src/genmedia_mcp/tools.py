@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from genmedia_mcp.backends.base import BackendDriver, JobHandle, JobStatus
+from genmedia_mcp.backends.fliq import FliqBackend
 from genmedia_mcp.backends.official import OfficialBackend
 from genmedia_mcp.backends.web import WebBackend, assert_enabled
 from genmedia_mcp.models import REGISTRY, Backend, Kind, ModelSpec, UnknownModelError
@@ -26,6 +27,7 @@ class BackendPool:
     def __init__(self) -> None:
         self._official: OfficialBackend | None = None
         self._web: WebBackend | None = None
+        self._fliq: FliqBackend | None = None
 
     def get(self, name: Backend) -> BackendDriver:
         if name == "official":
@@ -37,6 +39,10 @@ class BackendPool:
             if self._web is None:
                 self._web = WebBackend()
             return self._web
+        if name == "fliq":
+            if self._fliq is None:
+                self._fliq = FliqBackend()
+            return self._fliq
         raise ValueError(f"Unknown backend: {name!r}")
 
     async def aclose(self) -> None:
@@ -44,6 +50,8 @@ class BackendPool:
             await self._official.aclose()
         if self._web is not None:
             await self._web.aclose()
+        if self._fliq is not None:
+            await self._fliq.aclose()
 
 
 def _spec_for(model_id: str, expected_kind: Kind | None = None) -> ModelSpec:
@@ -59,8 +67,10 @@ def _spec_for(model_id: str, expected_kind: Kind | None = None) -> ModelSpec:
 def _check_webhook(spec: ModelSpec, webhook_url: str | None) -> None:
     if webhook_url is None:
         return
-    if spec.backend != "official":
-        raise ValueError(f"Webhooks are only supported on official models, not {spec.id!r}.")
+    if spec.backend != "official" and spec.protocol != "ark-video":
+        raise ValueError(
+            f"Webhooks are supported on Higgsfield official and fliq Seedance models, not {spec.id!r}."
+        )
     if not webhook_url.startswith("https://"):
         raise ValueError("webhook_url must be a public HTTPS URL.")
 
@@ -257,11 +267,11 @@ async def cancel_job(pool: BackendPool, job_handle: str) -> dict[str, Any]:
 
 
 async def delete_request(pool: BackendPool, job_handle: str) -> dict[str, Any]:
-    """Delete a finished official request's files, prompt and parameters now."""
+    """Delete a finished job's files, prompt and parameters now (Higgsfield official, fliq)."""
     handle = JobHandle.parse(job_handle)
-    if handle.backend != "official":
-        raise ValueError("delete_request is only supported on official jobs.")
-    backend = pool.get("official")
+    if handle.backend == "web":
+        raise ValueError("delete_request is not supported on web jobs.")
+    backend = pool.get(handle.backend)
     body = await backend.delete_request(handle)  # type: ignore[attr-defined]
     return {"deleted": True, "job_handle": job_handle, "raw": body}
 
@@ -347,9 +357,10 @@ def _status_dict(handle: JobHandle, status: JobStatus) -> dict[str, Any]:
 
 
 async def preflight_check(pool: BackendPool) -> dict[str, Any]:
-    """Validate credentials/reachability for both backends without spending a generation."""
+    """Validate credentials for every backend without spending a generation."""
     from genmedia_mcp.auth.api_key import MissingCredentialsError, load_from_env
     from genmedia_mcp.auth.clerk import MissingJWTError, load_jwt
+    from genmedia_mcp.auth.fliq import load_fliq_key
     from genmedia_mcp.backends.web import WebBackendDisabledError, assert_enabled
 
     official: dict[str, Any] = {"configured": False, "ok": False, "error": None}
@@ -371,7 +382,14 @@ async def preflight_check(pool: BackendPool) -> dict[str, Any]:
     except WebBackendDisabledError as exc:
         web["error"] = str(exc)
 
-    return {"official": official, "web": web}
+    fliq: dict[str, Any] = {"configured": False, "ok": False, "error": None}
+    try:
+        load_fliq_key()
+        fliq.update(configured=True, ok=True)
+    except MissingCredentialsError as exc:
+        fliq["error"] = str(exc)
+
+    return {"official": official, "web": web, "fliq": fliq}
 
 
 async def recommend_model(

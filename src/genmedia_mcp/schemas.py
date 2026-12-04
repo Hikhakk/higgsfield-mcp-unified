@@ -79,6 +79,7 @@ class WebHealth(BaseModel):
 class PreflightResult(BaseModel):
     official: OfficialHealth
     web: WebHealth
+    fliq: OfficialHealth
 
 
 class RecommendItem(BaseModel):

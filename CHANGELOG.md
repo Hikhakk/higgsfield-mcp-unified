@@ -5,19 +5,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Synced with the docs.higgsfield.ai update of December 2026. The model catalog (84 entries) and every per-model schema are unchanged.
-
 ### Added
 
-- `delete_request` deletes a finished official job's outputs, inputs, prompt and parameters (`DELETE /requests/{id}`). Billing records are kept.
-- `expires_after` on `generate_image`, `generate_video` and `generate_batch` sets the documented `Hf-Expires-After` header (seconds, at least 3600) to shorten retention for one request.
-- `get_status` and `subscribe` return `expires_at`, the time after which a finished job's outputs are deleted.
+- **fliq backend** (`api.letsfliq.com`, `FLIQ_API_KEY`): 24 models with IDs under `fliq/`.
+  - Seedance 2.5 / 2.0 video tasks and Seedream 5.x images go through fliq's BytePlus ModelArk-compatible `/api/v3`, with first/last frames, image/video/audio references, `callback_url` webhooks, cancel and delete.
+  - Veo 3.1, Kling 4.0, Gemini Omni video and Gemini / GPT Image images go through `/v1/videos` and `/v1/images/generations`.
+  - Seedream `aspect_ratio` + size presets resolve to fliq's `WIDTHxHEIGHT` table; image `batch_size` runs one request per image.
+  - fliq's `AccountOverdueError` is reported as out of credits; `preflight_check` reports whether `FLIQ_API_KEY` is set.
+- Higgsfield request retention and deletion, from the December 2026 docs.higgsfield.ai update (the Higgsfield model catalog and schemas are unchanged):
+  - `delete_request` deletes a finished official job's outputs, inputs, prompt and parameters (`DELETE /requests/{id}`). Billing records are kept.
+  - `expires_after` on `generate_image`, `generate_video` and `generate_batch` sets the `Hf-Expires-After` header (seconds, at least 3600) to shorten retention for one request.
+  - `get_status` and `subscribe` return `expires_at`, the time after which a finished job's outputs are deleted.
 - Error messages include the `X-Correlation-ID` response header for support requests.
 - 409 is reported as a request-still-running conflict, and 423 / 503 as a temporarily unavailable model.
 
 ### Changed
 
-- A 403 that mentions "balance" (the documented "Insufficient balance") is reported as out of credits instead of an auth failure.
+- **Renamed to `genmedia-mcp`.** The package, command, Python module (`genmedia_mcp`) and resource URIs (`genmedia://models`) drop the Higgsfield name now that the server covers more than one provider. `HIGGSFIELD_*` variables are unchanged.
+- A Higgsfield 403 that mentions "balance" (the documented "Insufficient balance") is reported as out of credits instead of an auth failure.
 - Credential and top-up links point to `console.higgsfield.ai`, the console's new name.
 - The missing-credentials error, `preflight_check` and the README link to Higgsfield sign-up (referral link) for users without an account.
 - README webhook notes cover Standard Webhooks signatures and `webhook-id` deduplication.
@@ -73,5 +78,5 @@ First public release.
     Tokens minted on `cloud.higgsfield.ai` (`azp=cloud.higgsfield.ai`) are rejected; use the consumer-app login at `higgsfield.ai`.
   - Some web slugs are stale relative to the live app, and 16 web models are marked `inferred` (hidden by default).
 
-[Unreleased]: https://github.com/Hikhakk/higgsfield-mcp-unified/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Hikhakk/higgsfield-mcp-unified/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Hikhakk/genmedia-mcp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Hikhakk/genmedia-mcp/releases/tag/v0.1.0

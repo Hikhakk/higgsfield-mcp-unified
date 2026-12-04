@@ -1,13 +1,13 @@
 [project]
 name = "genmedia-mcp"
 version = "0.1.0"
-description = "Unified MCP server for Higgsfield AI: official api.higgsfield.ai API + opt-in cloud.higgsfield.ai web backend, exposing 119 image and video models."
+description = "Local MCP server for generative image and video APIs: Higgsfield (official + opt-in web) and fliq, 143 models behind one typed tool surface."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Hikhakk" }]
-keywords = ["mcp", "model-context-protocol", "higgsfield", "ai", "image-generation", "video-generation", "sora", "veo", "kling"]
+keywords = ["mcp", "model-context-protocol", "higgsfield", "fliq", "seedance", "seedream", "ai", "image-generation", "video-generation", "sora", "veo", "kling"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",

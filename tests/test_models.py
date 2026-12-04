@@ -8,7 +8,7 @@ from genmedia_mcp.models import REGISTRY, UnknownModelError
 
 
 def test_registry_has_all_known_models() -> None:
-    assert len(REGISTRY.by_id) == 119, "expected 85 official + 34 web"
+    assert len(REGISTRY.by_id) == 143, "expected 85 official + 34 web + 24 fliq"
 
 
 def test_no_duplicate_ids() -> None:
@@ -19,19 +19,21 @@ def test_no_duplicate_ids() -> None:
 def test_split_by_backend() -> None:
     official = REGISTRY.list(backend="official", include_unverified=True)
     web = REGISTRY.list(backend="web", include_unverified=True)
+    fliq = REGISTRY.list(backend="fliq", include_unverified=True)
     assert len(official) == 85
     assert len(web) == 34
+    assert len(fliq) == 24
 
 
 def test_split_by_kind() -> None:
     images = REGISTRY.list(kind="image", include_unverified=True)
     videos = REGISTRY.list(kind="video", include_unverified=True)
-    assert len(images) == 30
-    assert len(videos) == 89
+    assert len(images) == 42
+    assert len(videos) == 101
 
 
 def test_verified_default_count() -> None:
-    assert len(REGISTRY.list()) == 103
+    assert len(REGISTRY.list()) == 127
     assert sum(1 for s in REGISTRY.by_id.values() if s.confidence == "inferred") == 16
 
 
