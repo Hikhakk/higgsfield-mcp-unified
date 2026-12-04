@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "higgsfield": {
+    "genmedia": {
       "command": "uvx",
-      "args": ["--from", "higgsfield-mcp-unified", "higgsfield-mcp"],
+      "args": ["genmedia-mcp"],
       "env": {
         "HIGGSFIELD_API_KEY": "your-key-id",
         "HIGGSFIELD_SECRET": "your-key-secret"

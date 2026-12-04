@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from higgsfield_mcp.auth.api_key import (
+from genmedia_mcp.auth.api_key import (
     SIGNUP_URL,
     ApiKeyAuth,
     MissingCredentialsError,
     load_from_env,
 )
-from higgsfield_mcp.auth.clerk import JWTAuth
+from genmedia_mcp.auth.clerk import JWTAuth
 
 
 def test_v2_header_unchanged() -> None:

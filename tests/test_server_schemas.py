@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from higgsfield_mcp.server import build_server
+from genmedia_mcp.server import build_server
 
 GENERIC = {"additionalProperties": True, "type": "object"}
 

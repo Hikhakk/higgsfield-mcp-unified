@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from fastmcp import Client
 
-from higgsfield_mcp.server import build_server
+from genmedia_mcp.server import build_server
 
 EXPECTED = {"cinematic_shot", "product_360", "animate_portrait", "action_sequence", "b_roll"}
 

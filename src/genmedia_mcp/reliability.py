@@ -1,4 +1,4 @@
-# src/higgsfield_mcp/reliability.py
+# src/genmedia_mcp/reliability.py
 """Transport-agnostic reliability helpers: retry/backoff and idempotency keys.
 
 The retry wrapper takes any async ``send`` returning a response-like object with
@@ -16,7 +16,7 @@ import uuid
 from collections.abc import Awaitable, Callable
 from typing import Protocol
 
-from higgsfield_mcp.errors import CircuitOpenError, NetworkError, parse_retry_after
+from genmedia_mcp.errors import CircuitOpenError, NetworkError, parse_retry_after
 
 RETRYABLE_STATUS: frozenset[int] = frozenset({429, 502, 503, 504})
 

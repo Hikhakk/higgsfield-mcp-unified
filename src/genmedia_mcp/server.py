@@ -6,11 +6,11 @@ from typing import Any
 
 from fastmcp import FastMCP
 
-from higgsfield_mcp import __version__
-from higgsfield_mcp.models import Backend, Kind
-from higgsfield_mcp.prompts import register_prompts
-from higgsfield_mcp.resources import register_resources
-from higgsfield_mcp.schemas import (
+from genmedia_mcp import __version__
+from genmedia_mcp.models import Backend, Kind
+from genmedia_mcp.prompts import register_prompts
+from genmedia_mcp.resources import register_resources
+from genmedia_mcp.schemas import (
     Balance,
     BatchResult,
     CancelResult,
@@ -30,7 +30,7 @@ from higgsfield_mcp.schemas import (
     UploadResult,
     ValidateResult,
 )
-from higgsfield_mcp.tools import (
+from genmedia_mcp.tools import (
     BackendPool,
     cancel_job,
     create_character,
@@ -60,11 +60,11 @@ from higgsfield_mcp.tools import (
 
 def build_server() -> FastMCP:
     mcp = FastMCP(
-        name="higgsfield-mcp",
+        name="genmedia-mcp",
         instructions=(
-            "Higgsfield AI image and video generation. Always call list_models() first "
-            "to discover the right model_id; do not guess. The cloud.higgsfield.ai web "
-            "backend is opt-in via HIGGSFIELD_ENABLE_WEB_BACKEND=1."
+            "Image and video generation across providers (Higgsfield, fliq). Always call "
+            "list_models() first to discover the right model_id; do not guess. The "
+            "cloud.higgsfield.ai web backend is opt-in via HIGGSFIELD_ENABLE_WEB_BACKEND=1."
         ),
         version=__version__,
     )
@@ -349,7 +349,7 @@ def _maybe_warn_web_backend() -> None:
 
     if os.getenv("HIGGSFIELD_ENABLE_WEB_BACKEND") in ("1", "true", "True", "yes"):
         print(
-            "[higgsfield-mcp] WARN: web backend is enabled. "
+            "[genmedia-mcp] WARN: web backend is enabled. "
             "This is EXPERIMENTAL and reverse-engineered. "
             "Expect Cloudflare/Datadome blocks, ~1-min JWT churn, and silent schema "
             "drift. See the README 'Web backend is experimental' section. "

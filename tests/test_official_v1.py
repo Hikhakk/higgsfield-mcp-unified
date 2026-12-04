@@ -4,9 +4,9 @@ import httpx
 import pytest
 import respx
 
-from higgsfield_mcp.auth.api_key import ApiKeyAuth
-from higgsfield_mcp.backends.official import BASE_URL, OfficialBackend
-from higgsfield_mcp.errors import AuthError
+from genmedia_mcp.auth.api_key import ApiKeyAuth
+from genmedia_mcp.backends.official import BASE_URL, OfficialBackend
+from genmedia_mcp.errors import AuthError
 
 
 @pytest.fixture

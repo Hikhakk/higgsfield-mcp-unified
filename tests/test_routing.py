@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from higgsfield_mcp.backends.web import ENABLE_FLAG, WebBackendDisabledError
-from higgsfield_mcp.tools import BackendPool
+from genmedia_mcp.backends.web import ENABLE_FLAG, WebBackendDisabledError
+from genmedia_mcp.tools import BackendPool
 
 
 @pytest.fixture(autouse=True)

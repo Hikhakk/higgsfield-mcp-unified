@@ -6,15 +6,15 @@ import httpx
 import pytest
 import respx
 
-from higgsfield_mcp.auth.api_key import ApiKeyAuth
-from higgsfield_mcp.backends.official import BASE_URL, OfficialBackend
-from higgsfield_mcp.errors import (
+from genmedia_mcp.auth.api_key import ApiKeyAuth
+from genmedia_mcp.backends.official import BASE_URL, OfficialBackend
+from genmedia_mcp.errors import (
     InsufficientCreditsError,
     ModelUnavailableError,
     RequestConflictError,
     classify_http,
 )
-from higgsfield_mcp.tools import (
+from genmedia_mcp.tools import (
     BackendPool,
     delete_request,
     generate_batch,

@@ -14,10 +14,10 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from higgsfield_mcp.backends.base import BackendDriver, JobHandle, JobStatus
-from higgsfield_mcp.backends.official import OfficialBackend
-from higgsfield_mcp.backends.web import WebBackend, assert_enabled
-from higgsfield_mcp.models import REGISTRY, Backend, Kind, ModelSpec, UnknownModelError
+from genmedia_mcp.backends.base import BackendDriver, JobHandle, JobStatus
+from genmedia_mcp.backends.official import OfficialBackend
+from genmedia_mcp.backends.web import WebBackend, assert_enabled
+from genmedia_mcp.models import REGISTRY, Backend, Kind, ModelSpec, UnknownModelError
 
 
 class BackendPool:
@@ -348,9 +348,9 @@ def _status_dict(handle: JobHandle, status: JobStatus) -> dict[str, Any]:
 
 async def preflight_check(pool: BackendPool) -> dict[str, Any]:
     """Validate credentials/reachability for both backends without spending a generation."""
-    from higgsfield_mcp.auth.api_key import MissingCredentialsError, load_from_env
-    from higgsfield_mcp.auth.clerk import MissingJWTError, load_jwt
-    from higgsfield_mcp.backends.web import WebBackendDisabledError, assert_enabled
+    from genmedia_mcp.auth.api_key import MissingCredentialsError, load_from_env
+    from genmedia_mcp.auth.clerk import MissingJWTError, load_jwt
+    from genmedia_mcp.backends.web import WebBackendDisabledError, assert_enabled
 
     official: dict[str, Any] = {"configured": False, "ok": False, "error": None}
     try:

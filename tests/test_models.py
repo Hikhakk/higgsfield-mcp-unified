@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from higgsfield_mcp.models import REGISTRY, UnknownModelError
+from genmedia_mcp.models import REGISTRY, UnknownModelError
 
 
 def test_registry_has_all_known_models() -> None:

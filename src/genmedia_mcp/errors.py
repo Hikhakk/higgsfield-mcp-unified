@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from higgsfield_mcp.backends.base import BackendError
+from genmedia_mcp.backends.base import BackendError
 
 
 class AuthError(BackendError):

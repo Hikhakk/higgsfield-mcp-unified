@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from higgsfield_mcp.backends.web import ENABLE_FLAG
-from higgsfield_mcp.tools import BackendPool, preflight_check
+from genmedia_mcp.backends.web import ENABLE_FLAG
+from genmedia_mcp.tools import BackendPool, preflight_check
 
 
 @pytest.fixture(autouse=True)

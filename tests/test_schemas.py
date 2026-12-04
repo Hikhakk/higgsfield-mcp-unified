@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from higgsfield_mcp.schemas import (
+from genmedia_mcp.schemas import (
     JobStatusResult,
     ModelList,
     PreflightResult,

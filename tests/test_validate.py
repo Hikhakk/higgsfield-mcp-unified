@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from higgsfield_mcp.tools import validate_params
+from genmedia_mcp.tools import validate_params
 
 
 @pytest.mark.asyncio

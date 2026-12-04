@@ -5,8 +5,8 @@ Thanks for considering a contribution. This project is owner-gated: all PRs requ
 ## Quick start
 
 ```bash
-git clone https://github.com/Hikhakk/higgsfield-mcp-unified
-cd higgsfield-mcp-unified
+git clone https://github.com/Hikhakk/genmedia-mcp
+cd genmedia-mcp
 uv sync --extra dev
 uv run pytest
 ```
@@ -20,7 +20,7 @@ uv run pytest
 
 ## Adding a new model
 
-1. Append a `ModelSpec` entry to `src/higgsfield_mcp/models.py`.
+1. Append a `ModelSpec` entry to `src/genmedia_mcp/models.py`.
 2. Provide a public source for the `endpoint`/`model_id` (Higgsfield docs link, official SDK example, or a reproducible network capture).
 3. Add a registry test in `tests/test_models.py` asserting the new entry parses cleanly.
 4. Use the **New model** issue template if you're requesting rather than implementing.

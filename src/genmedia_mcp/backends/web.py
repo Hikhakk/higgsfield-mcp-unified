@@ -26,11 +26,11 @@ from typing import Any
 
 from curl_cffi.requests import AsyncSession
 
-from higgsfield_mcp.auth.clerk import JWTAuth, load_jwt
-from higgsfield_mcp.errors import NetworkError, SchemaError, classify_http
-from higgsfield_mcp.models import Backend as BackendName
-from higgsfield_mcp.models import ModelSpec
-from higgsfield_mcp.reliability import CircuitBreaker, new_idempotency_key, retrying_request
+from genmedia_mcp.auth.clerk import JWTAuth, load_jwt
+from genmedia_mcp.errors import NetworkError, SchemaError, classify_http
+from genmedia_mcp.models import Backend as BackendName
+from genmedia_mcp.models import ModelSpec
+from genmedia_mcp.reliability import CircuitBreaker, new_idempotency_key, retrying_request
 
 from .base import BackendDriver, BackendError, JobHandle, JobState, JobStatus
 

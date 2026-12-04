@@ -16,11 +16,11 @@ from typing import Any, cast
 
 import httpx
 
-from higgsfield_mcp.auth.api_key import ApiKeyAuth, load_from_env
-from higgsfield_mcp.errors import NetworkError, SchemaError, classify_http
-from higgsfield_mcp.models import Backend as BackendName
-from higgsfield_mcp.models import ModelSpec
-from higgsfield_mcp.reliability import (
+from genmedia_mcp.auth.api_key import ApiKeyAuth, load_from_env
+from genmedia_mcp.errors import NetworkError, SchemaError, classify_http
+from genmedia_mcp.models import Backend as BackendName
+from genmedia_mcp.models import ModelSpec
+from genmedia_mcp.reliability import (
     RETRYABLE_STATUS,
     CircuitBreaker,
     new_idempotency_key,

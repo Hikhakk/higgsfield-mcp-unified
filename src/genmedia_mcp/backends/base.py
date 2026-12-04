@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
-from higgsfield_mcp.models import Backend as BackendName
-from higgsfield_mcp.models import ModelSpec
+from genmedia_mcp.models import Backend as BackendName
+from genmedia_mcp.models import ModelSpec
 
 JobState = Literal["queued", "in_progress", "completed", "failed", "nsfw", "cancelled"]
 

@@ -1,4 +1,4 @@
-# higgsfield-mcp-unified
+# genmedia-mcp
 
 A local-first [Model Context Protocol](https://modelcontextprotocol.io) server for [Higgsfield AI](https://higgsfield.ai/).
 It puts **85 models from the official Higgsfield API**: Seedance 2.5, Kling 3.0 / O3 / Omni, Wan 3, Genjutsu, Cinema Studio 4, Soul, Marketing Studio, Recraft, Ideogram and more.
@@ -23,27 +23,27 @@ This one runs **on your machine** with your API key, and adds:
 
 ## Install
 
-The package is [`higgsfield-mcp-unified`](https://pypi.org/project/higgsfield-mcp-unified/) on PyPI, and its command is `higgsfield-mcp`.
+The package is [`genmedia-mcp`](https://pypi.org/project/genmedia-mcp/) on PyPI, and its command is `genmedia-mcp`.
 With [uv](https://docs.astral.sh/uv/) there's nothing to install up front:
 
 ```bash
-uvx --from higgsfield-mcp-unified higgsfield-mcp     # starts the stdio MCP server
+uvx genmedia-mcp     # starts the stdio MCP server
 ```
 
 Or install it with pip:
 
 ```bash
-pip install higgsfield-mcp-unified
-higgsfield-mcp
+pip install genmedia-mcp
+genmedia-mcp
 ```
 
 To run from source instead:
 
 ```bash
-git clone https://github.com/Hikhakk/higgsfield-mcp-unified
-cd higgsfield-mcp-unified
+git clone https://github.com/Hikhakk/genmedia-mcp
+cd genmedia-mcp
 uv sync
-uv run higgsfield-mcp
+uv run genmedia-mcp
 ```
 
 ## Configure
@@ -64,9 +64,9 @@ export HIGGSFIELD_SECRET=...         # key secret
 ```json
 {
   "mcpServers": {
-    "higgsfield": {
+    "genmedia": {
       "command": "uvx",
-      "args": ["--from", "higgsfield-mcp-unified", "higgsfield-mcp"],
+      "args": ["genmedia-mcp"],
       "env": {
         "HIGGSFIELD_API_KEY": "...",
         "HIGGSFIELD_SECRET": "..."
@@ -79,13 +79,13 @@ export HIGGSFIELD_SECRET=...         # key secret
 ### Claude Code
 
 ```bash
-claude mcp add higgsfield \
+claude mcp add genmedia \
   -e HIGGSFIELD_API_KEY=... -e HIGGSFIELD_SECRET=... \
-  -- uvx --from higgsfield-mcp-unified higgsfield-mcp
+  -- uvx genmedia-mcp
 ```
 
 Cursor and other stdio clients use the same command; see [`examples/`](examples/).
-If you run from source, use `uv run --directory /path/to/higgsfield-mcp-unified higgsfield-mcp` as the command.
+If you run from source, use `uv run --directory /path/to/genmedia-mcp genmedia-mcp` as the command.
 
 ### First run
 
@@ -136,8 +136,8 @@ See [Webhooks](https://docs.higgsfield.ai/docs/how-to/webhooks).
 ## Resources & prompts
 
 - **Resources:**
-  - `higgsfield://models` is the full catalog.
-  - `higgsfield://models/{kind}` filters it by kind.
+  - `genmedia://models` is the full catalog.
+  - `genmedia://models/{kind}` filters it by kind.
   - Clients can read these instead of calling `list_models` repeatedly.
 - **Prompts:** `cinematic_shot`, `product_360`, `animate_portrait`, `action_sequence`, `b_roll`.
   These are parameterized scaffolds for the generation tools.

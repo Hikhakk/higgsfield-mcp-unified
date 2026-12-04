@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from higgsfield_mcp.errors import CircuitOpenError, NetworkError
-from higgsfield_mcp.reliability import (
+from genmedia_mcp.errors import CircuitOpenError, NetworkError
+from genmedia_mcp.reliability import (
     RETRYABLE_STATUS,  # noqa: F401
     CircuitBreaker,
     backoff_delay,
