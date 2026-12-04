@@ -36,7 +36,7 @@ def test_classify_403_plain_is_auth_error() -> None:
 def test_classify_403_credits_is_insufficient_credits() -> None:
     err = classify_http(403, body='{"detail":"Not enough credits"}')
     assert isinstance(err, InsufficientCreditsError)
-    assert "open.higgsfield.ai" in str(err)
+    assert "console.higgsfield.ai" in str(err)
 
 
 def test_classify_429_carries_retry_after() -> None:

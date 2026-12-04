@@ -65,6 +65,20 @@ def _check_webhook(spec: ModelSpec, webhook_url: str | None) -> None:
         raise ValueError("webhook_url must be a public HTTPS URL.")
 
 
+# Hf-Expires-After floor; the ceiling is the account retention (7 days by default) and
+# out-of-range values return 422 (docs: enterprise/data-retention).
+MIN_EXPIRES_AFTER = 3600
+
+
+def _check_expires_after(spec: ModelSpec, expires_after: int | None) -> None:
+    if expires_after is None:
+        return
+    if spec.backend != "official":
+        raise ValueError(f"expires_after is only supported on official models, not {spec.id!r}.")
+    if expires_after < MIN_EXPIRES_AFTER:
+        raise ValueError(f"expires_after must be at least {MIN_EXPIRES_AFTER} seconds.")
+
+
 def _filter_params(
     spec: ModelSpec, params: dict[str, Any], extra_params: dict[str, Any] | None = None
 ) -> dict[str, Any]:
@@ -107,10 +121,12 @@ async def generate_image(
     soul_strength: float | None = None,
     extra_params: dict[str, Any] | None = None,
     webhook_url: str | None = None,
+    expires_after: int | None = None,
 ) -> dict[str, Any]:
     """Submit an image-generation job. Returns a serialisable JobHandle string."""
     spec = _spec_for(model_id, expected_kind="image")
     _check_webhook(spec, webhook_url)
+    _check_expires_after(spec, expires_after)
     params = _filter_params(
         spec,
         {
@@ -129,7 +145,9 @@ async def generate_image(
         extra_params,
     )
     backend = pool.get(spec.backend)
-    handle = await backend.submit(spec, params, webhook_url=webhook_url)
+    handle = await backend.submit(
+        spec, params, webhook_url=webhook_url, expires_after=expires_after
+    )
     return {"job_handle": handle.serialise(), "model_id": model_id, "backend": spec.backend}
 
 
@@ -145,10 +163,12 @@ async def generate_video(
     seed: int | None = None,
     extra_params: dict[str, Any] | None = None,
     webhook_url: str | None = None,
+    expires_after: int | None = None,
 ) -> dict[str, Any]:
     """Submit a video-generation job (text-to-video or image-to-video)."""
     spec = _spec_for(model_id, expected_kind="video")
     _check_webhook(spec, webhook_url)
+    _check_expires_after(spec, expires_after)
     sound_value: bool | str | None = sound
     if spec.backend == "official" and sound is not None:
         sound_value = "on" if sound else "off"  # official Kling takes an on/off enum
@@ -166,7 +186,9 @@ async def generate_video(
         extra_params,
     )
     backend = pool.get(spec.backend)
-    handle = await backend.submit(spec, params, webhook_url=webhook_url)
+    handle = await backend.submit(
+        spec, params, webhook_url=webhook_url, expires_after=expires_after
+    )
     return {"job_handle": handle.serialise(), "model_id": model_id, "backend": spec.backend}
 
 
@@ -232,6 +254,16 @@ async def cancel_job(pool: BackendPool, job_handle: str) -> dict[str, Any]:
     backend = pool.get(handle.backend)
     await backend.cancel(handle)
     return {"cancelled": True, "job_handle": job_handle}
+
+
+async def delete_request(pool: BackendPool, job_handle: str) -> dict[str, Any]:
+    """Delete a finished official request's files, prompt and parameters now."""
+    handle = JobHandle.parse(job_handle)
+    if handle.backend != "official":
+        raise ValueError("delete_request is only supported on official jobs.")
+    backend = pool.get("official")
+    body = await backend.delete_request(handle)  # type: ignore[attr-defined]
+    return {"deleted": True, "job_handle": job_handle, "raw": body}
 
 
 # Content types the official presigned upload accepts (docs: concepts/file-uploads).
@@ -310,6 +342,7 @@ def _status_dict(handle: JobHandle, status: JobStatus) -> dict[str, Any]:
         "audio_urls": list(status.audio_urls),
         "artifacts": status.artifacts,
         "error": status.error,
+        "expires_at": status.expires_at,
     }
 
 
@@ -483,6 +516,7 @@ async def generate_batch(pool: BackendPool, requests: list[dict[str, Any]]) -> d
                     seed=req.get("seed"),
                     extra_params=req.get("extra_params"),
                     webhook_url=req.get("webhook_url"),
+                    expires_after=req.get("expires_after"),
                 )
             else:
                 res = await generate_image(
@@ -501,6 +535,7 @@ async def generate_batch(pool: BackendPool, requests: list[dict[str, Any]]) -> d
                     soul_strength=req.get("soul_strength"),
                     extra_params=req.get("extra_params"),
                     webhook_url=req.get("webhook_url"),
+                    expires_after=req.get("expires_after"),
                 )
             return {
                 "ok": True,
