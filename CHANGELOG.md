@@ -19,6 +19,7 @@ Synced with the docs.higgsfield.ai update of December 2026. The model catalog (8
 
 - A 403 that mentions "balance" (the documented "Insufficient balance") is reported as out of credits instead of an auth failure.
 - Credential and top-up links point to `console.higgsfield.ai`, the console's new name.
+- The missing-credentials error, `preflight_check` and the README link to Higgsfield sign-up (referral link) for users without an account.
 - README webhook notes cover Standard Webhooks signatures and `webhook-id` deduplication.
 
 ## [0.1.0] - 2026-10-17
