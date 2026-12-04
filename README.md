@@ -48,6 +48,8 @@ uv run higgsfield-mcp
 
 ## Configure
 
+No Higgsfield account yet? [Sign up here](https://higgsfield.ai?fpr=kypros-819e4f) (referral link).
+
 Create an API key at [console.higgsfield.ai](https://console.higgsfield.ai) → **API keys**, then set:
 
 ```bash
